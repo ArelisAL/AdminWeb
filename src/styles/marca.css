@@ -1940,3 +1940,60 @@ textarea.form-control {
     grid-template-columns: 1fr;
   }
 }
+
+/* Ficha de tela: imagen y colores disponibles */
+.fc-split__side--stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: static;
+}
+.fc-ficha-tela {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fc-ficha-tela__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fc-ficha-tela__foto {
+  display: flex;
+  min-height: 140px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px dashed var(--fc-lila);
+  border-radius: 12px;
+  background: var(--fc-blanco-lavanda);
+}
+.fc-ficha-tela__foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  object-fit: contain;
+}
+.fc-colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fc-colores__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: none;
+}
+.fc-colores__quitar {
+  border: 0;
+  background: transparent;
+  color: var(--fc-texto);
+  font-weight: 700;
+  line-height: 1;
+}
