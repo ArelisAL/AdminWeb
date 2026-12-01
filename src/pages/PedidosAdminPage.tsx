@@ -244,7 +244,14 @@ export default function PedidosAdminPage() {
                         <td>
                           <strong>{pedido.codigo}</strong>
                         </td>
-                        <td>{pedido.cliente_nombre}</td>
+                        <td>
+                          {pedido.cliente_nombre}
+                          {pedido.cliente_genero && (
+                            <small className="d-block">
+                              {pedido.cliente_genero}
+                            </small>
+                          )}
+                        </td>
                         <td>{pedido.prenda_nombre}</td>
                         <td>
                           <form
