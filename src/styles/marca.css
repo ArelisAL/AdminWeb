@@ -2032,3 +2032,34 @@ textarea.form-control {
   flex-direction: column;
   gap: 4px;
 }
+
+/* Foto por color de la tela (01/12/2026). */
+.fc-fotos-color {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.fc-foto-color {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fc-foto-color__foto {
+  display: flex;
+  aspect-ratio: 4 / 3;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px dashed var(--fc-lila);
+  border-radius: 10px;
+  background: var(--fc-blanco-lavanda);
+  text-align: center;
+}
+.fc-foto-color__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
