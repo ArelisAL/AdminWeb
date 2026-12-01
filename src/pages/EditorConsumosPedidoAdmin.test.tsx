@@ -10,6 +10,7 @@ import EditorConsumosPedidoAdmin from "./EditorConsumosPedidoAdmin";
 vi.mock("../api/client", () => ({
   listarOpcionesTelaConsumo: vi.fn(),
   registrarConsumosPedido: vi.fn(),
+  obtenerImagenTela: vi.fn(),
   mensajeError: vi.fn(() => "Error de prueba"),
 }));
 
@@ -29,6 +30,9 @@ describe("EditorConsumosPedidoAdmin", () => {
           nombre: "Lino",
           color: "Crema",
           metros_disponibles: "6.00",
+          colores_disponibles: [],
+          tiene_imagen: false,
+          imagen_actualizada_en: null,
         },
       ],
     });
