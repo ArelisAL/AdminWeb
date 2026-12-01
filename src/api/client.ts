@@ -231,6 +231,9 @@ export interface OpcionTelaConsumo {
   nombre: string;
   color: string;
   metros_disponibles: string;
+  colores_disponibles: string[];
+  tiene_imagen: boolean;
+  imagen_actualizada_en: string | null;
 }
 
 export async function listarOpcionesTelaConsumo(): Promise<
@@ -355,7 +358,16 @@ export interface Tela {
   proveedor: string;
   stock_minimo: string;
   stock_bajo: boolean;
+  colores_disponibles: string[];
+  tiene_imagen: boolean;
+  imagen_actualizada_en: string | null;
 }
+
+/** Campos que la administradora escribe al crear o editar una tela. */
+export type DatosTela = Omit<
+  Tela,
+  "id" | "stock_bajo" | "tiene_imagen" | "imagen_actualizada_en"
+>;
 
 export interface ServicioCatalogo {
   id: number;
@@ -422,17 +434,38 @@ export async function listarTelasBajoStock(page = 1): Promise<Pagina<Tela>> {
   return data;
 }
 
-export async function crearTela(
-  datos: Omit<Tela, "id" | "stock_bajo">,
-): Promise<Tela> {
+export async function crearTela(datos: DatosTela): Promise<Tela> {
   const { data } = await api.post<Tela>("/telas/", datos);
   return data;
 }
 
 export async function editarTela(
   id: number,
-  datos: Partial<Omit<Tela, "id" | "stock_bajo">>,
+  datos: Partial<DatosTela>,
 ): Promise<Tela> {
   const { data } = await api.patch<Tela>(`/telas/${id}/`, datos);
+  return data;
+}
+
+/** GET /telas/{id}/imagen/ — la foto llega como data URL (solo administradora). */
+export async function obtenerImagenTela(id: number): Promise<string> {
+  const { data } = await api.get<{ imagen: string }>(`/telas/${id}/imagen/`);
+  return data.imagen;
+}
+
+/** PUT /telas/{id}/imagen/ — sube o reemplaza la foto (JPG, PNG o WebP, máx. 2 MB). */
+export async function subirImagenTela(
+  id: number,
+  archivo: Blob,
+): Promise<Tela> {
+  const formulario = new FormData();
+  formulario.append("imagen", archivo, "tela.jpg");
+  const { data } = await api.put<Tela>(`/telas/${id}/imagen/`, formulario);
+  return data;
+}
+
+/** DELETE /telas/{id}/imagen/ — quita la foto de la tela. */
+export async function quitarImagenTela(id: number): Promise<Tela> {
+  const { data } = await api.delete<Tela>(`/telas/${id}/imagen/`);
   return data;
 }
