@@ -2,9 +2,13 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   editarTela,
   mensajeError,
+  obtenerImagenColor,
   obtenerImagenTela,
+  quitarImagenColor,
   quitarImagenTela,
+  subirImagenColor,
   subirImagenTela,
+  type ColorTela,
   type Tela,
 } from "../api/client";
 import IconoFC from "../components/IconoFC";
@@ -35,6 +39,109 @@ async function prepararImagen(archivo: File): Promise<Blob> {
       "image/jpeg",
       0.85,
     ),
+  );
+}
+
+/** Foto de un color ya guardado de la tela (pedido de la cliente, 01/12/2026). */
+function FotoColor({
+  tela,
+  color,
+  guardando,
+  alGuardar,
+}: {
+  tela: Tela;
+  color: ColorTela;
+  guardando: boolean;
+  alGuardar: (accion: () => Promise<Tela>, mensaje: string) => Promise<void>;
+}) {
+  const [imagen, setImagen] = useState<string | null>(null);
+
+  useEffect(() => {
+    let vigente = true;
+    setImagen(null);
+    if (!color.tiene_imagen) return;
+    obtenerImagenColor(tela.id, color.id)
+      .then((datos) => {
+        if (vigente) setImagen(datos);
+      })
+      .catch(() => {
+        if (vigente) setImagen(null);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [tela.id, color.id, color.tiene_imagen, color.imagen_actualizada_en]);
+
+  async function elegir(evento: ChangeEvent<HTMLInputElement>) {
+    const archivo = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!archivo) return;
+    if (!TIPOS_IMAGEN.includes(archivo.type)) {
+      await alGuardar(
+        () => Promise.reject(new Error("La imagen debe ser JPG, PNG o WebP.")),
+        "",
+      );
+      return;
+    }
+    await alGuardar(
+      async () =>
+        subirImagenColor(tela.id, color.id, await prepararImagen(archivo)),
+      `Foto de «${color.nombre}» guardada.`,
+    );
+  }
+
+  const idEntrada = `imagen-color-${tela.id}-${color.id}`;
+  return (
+    <li className="fc-foto-color">
+      <div className="fc-foto-color__foto">
+        {imagen ? (
+          <img
+            src={imagen}
+            alt={`Tela ${tela.nombre} en color ${color.nombre}`}
+          />
+        ) : (
+          <span className="fc-small">
+            {color.tiene_imagen ? "Cargando…" : "Sin foto"}
+          </span>
+        )}
+      </div>
+      <strong>{color.nombre}</strong>
+      <div className="d-flex flex-wrap gap-1">
+        <label
+          className={`btn btn-sm btn-outline-primary mb-0${guardando ? " disabled" : ""}`}
+          htmlFor={idEntrada}
+        >
+          {color.tiene_imagen ? "Cambiar foto" : "Agregar foto"}
+        </label>
+        <input
+          id={idEntrada}
+          className="visually-hidden"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-label={`Foto del color ${color.nombre}`}
+          disabled={guardando}
+          onChange={(e) => void elegir(e)}
+        />
+        {color.tiene_imagen && (
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger"
+            disabled={guardando}
+            aria-label={`Quitar foto del color ${color.nombre}`}
+            onClick={() => {
+              if (!window.confirm(`¿Quitar la foto de «${color.nombre}»?`))
+                return;
+              void alGuardar(
+                () => quitarImagenColor(tela.id, color.id),
+                `Foto de «${color.nombre}» quitada.`,
+              );
+            }}
+          >
+            Quitar
+          </button>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -151,6 +258,21 @@ export default function FichaTela({
     }
   }
 
+  async function guardarFotoColor(accion: () => Promise<Tela>, texto: string) {
+    setError(null);
+    setMensaje(null);
+    setGuardando(true);
+    try {
+      alActualizar(await accion());
+      setMensaje(texto);
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  const coloresGuardados = tela.colores ?? [];
   const coloresCambiaron =
     colores.join("\u0000") !== tela.colores_disponibles.join("\u0000");
 
@@ -270,6 +392,27 @@ export default function FichaTela({
       >
         {guardando ? "Guardando…" : "Guardar colores"}
       </button>
+
+      <h3 className="fc-panel__subheading">Foto de cada color</h3>
+      <p className="fc-small">
+        Agrega una foto por color para ver cómo se ve cada uno. Guarda primero
+        los colores nuevos. Si quitas un color, se borra también su foto.
+      </p>
+      {coloresGuardados.length === 0 ? (
+        <p className="fc-small">Guarda al menos un color para agregar fotos.</p>
+      ) : (
+        <ul className="fc-fotos-color" aria-label="Fotos por color">
+          {coloresGuardados.map((color) => (
+            <FotoColor
+              key={color.id}
+              tela={tela}
+              color={color}
+              guardando={guardando}
+              alGuardar={guardarFotoColor}
+            />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

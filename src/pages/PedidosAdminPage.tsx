@@ -19,6 +19,7 @@ import {
   confirmarInicioPedido,
 } from "../api/client";
 import EditorConsumosPedidoAdmin from "./EditorConsumosPedidoAdmin";
+import FotosPedidoAdmin from "../components/FotosPedidoAdmin";
 import EncabezadoPagina from "../components/EncabezadoPagina";
 import IconoFC from "../components/IconoFC";
 import InsigniaEstado from "../components/InsigniaEstado";
@@ -44,6 +45,9 @@ export default function PedidosAdminPage() {
     Record<string, UsoTelaPedidoAdmin[]>
   >({});
   const [cargandoConsumos, setCargandoConsumos] = useState<string | null>(null);
+  const [pedidoFotosAbierto, setPedidoFotosAbierto] = useState<string | null>(
+    null,
+  );
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -354,8 +358,35 @@ export default function PedidosAdminPage() {
                                 : "Revisar consumos"}
                             </button>
                           )}
+                          {pedido.estado !== "PENDIENTE" && (
+                            <button
+                              type="button"
+                              className="btn btn-outline-primary btn-sm fc-btn-icon"
+                              aria-expanded={
+                                pedidoFotosAbierto === pedido.codigo
+                              }
+                              onClick={() =>
+                                setPedidoFotosAbierto((actual) =>
+                                  actual === pedido.codigo
+                                    ? null
+                                    : pedido.codigo,
+                                )
+                              }
+                            >
+                              {pedidoFotosAbierto === pedido.codigo
+                                ? "Ocultar fotos"
+                                : "Ver fotos"}
+                            </button>
+                          )}
                         </td>
                       </tr>
+                      {pedidoFotosAbierto === pedido.codigo && (
+                        <tr className="fc-detail-row">
+                          <td colSpan={8}>
+                            <FotosPedidoAdmin codigo={pedido.codigo} />
+                          </td>
+                        </tr>
+                      )}
                       {pedidoConsumosAbierto === pedido.codigo && (
                         <tr className="fc-detail-row">
                           <td colSpan={8}>
