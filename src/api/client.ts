@@ -231,6 +231,9 @@ export interface OpcionTelaConsumo {
   nombre: string;
   color: string;
   metros_disponibles: string;
+  colores_disponibles: string[];
+  tiene_imagen: boolean;
+  imagen_actualizada_en: string | null;
 }
 
 export async function listarOpcionesTelaConsumo(): Promise<
@@ -316,6 +319,32 @@ export async function anularPago(id: number): Promise<PagoConSaldo> {
   return data;
 }
 
+export interface FotoPedido {
+  id: number;
+  estado_pedido: string;
+  nota: string;
+  subida_por: number;
+  subida_por_nombre: string;
+  creada_en: string;
+}
+
+/** GET /pedidos/{codigo}/fotos/ — fotos del trabajo que tomó la costurera. */
+export async function listarFotosPedido(codigo: string): Promise<FotoPedido[]> {
+  const { data } = await api.get<FotoPedido[]>(`/pedidos/${codigo}/fotos/`);
+  return data;
+}
+
+/** GET /pedidos/{codigo}/fotos/{id}/ — la foto como data URL (no es pública). */
+export async function obtenerFotoPedido(
+  codigo: string,
+  id: number,
+): Promise<string> {
+  const { data } = await api.get<{ imagen: string }>(
+    `/pedidos/${codigo}/fotos/${id}/`,
+  );
+  return data.imagen;
+}
+
 export async function cambiarFechaEntrega(
   codigo: string,
   fecha_entrega: string,
@@ -355,7 +384,25 @@ export interface Tela {
   proveedor: string;
   stock_minimo: string;
   stock_bajo: boolean;
+  colores_disponibles: string[];
+  /** Un registro por color, con su propia foto (01/12/2026). */
+  colores?: ColorTela[];
+  tiene_imagen: boolean;
+  imagen_actualizada_en: string | null;
 }
+
+export interface ColorTela {
+  id: number;
+  nombre: string;
+  tiene_imagen: boolean;
+  imagen_actualizada_en: string | null;
+}
+
+/** Campos que la administradora escribe al crear o editar una tela. */
+export type DatosTela = Omit<
+  Tela,
+  "id" | "stock_bajo" | "tiene_imagen" | "imagen_actualizada_en" | "colores"
+>;
 
 export interface ServicioCatalogo {
   id: number;
@@ -422,17 +469,75 @@ export async function listarTelasBajoStock(page = 1): Promise<Pagina<Tela>> {
   return data;
 }
 
-export async function crearTela(
-  datos: Omit<Tela, "id" | "stock_bajo">,
-): Promise<Tela> {
+export async function crearTela(datos: DatosTela): Promise<Tela> {
   const { data } = await api.post<Tela>("/telas/", datos);
   return data;
 }
 
 export async function editarTela(
   id: number,
-  datos: Partial<Omit<Tela, "id" | "stock_bajo">>,
+  datos: Partial<DatosTela>,
 ): Promise<Tela> {
   const { data } = await api.patch<Tela>(`/telas/${id}/`, datos);
+  return data;
+}
+
+/** GET /telas/{id}/imagen/ — la foto llega como data URL (solo administradora). */
+export async function obtenerImagenTela(id: number): Promise<string> {
+  const { data } = await api.get<{ imagen: string }>(`/telas/${id}/imagen/`);
+  return data.imagen;
+}
+
+/** PUT /telas/{id}/imagen/ — sube o reemplaza la foto (JPG, PNG o WebP, máx. 2 MB). */
+export async function subirImagenTela(
+  id: number,
+  archivo: Blob,
+): Promise<Tela> {
+  const formulario = new FormData();
+  formulario.append("imagen", archivo, "tela.jpg");
+  const { data } = await api.put<Tela>(`/telas/${id}/imagen/`, formulario);
+  return data;
+}
+
+/** DELETE /telas/{id}/imagen/ — quita la foto de la tela. */
+export async function quitarImagenTela(id: number): Promise<Tela> {
+  const { data } = await api.delete<Tela>(`/telas/${id}/imagen/`);
+  return data;
+}
+
+/** GET /telas/{id}/colores/{color}/imagen/ — foto de un color (data URL). */
+export async function obtenerImagenColor(
+  telaId: number,
+  colorId: number,
+): Promise<string> {
+  const { data } = await api.get<{ imagen: string }>(
+    `/telas/${telaId}/colores/${colorId}/imagen/`,
+  );
+  return data.imagen;
+}
+
+/** PUT /telas/{id}/colores/{color}/imagen/ — sube o reemplaza la foto del color. */
+export async function subirImagenColor(
+  telaId: number,
+  colorId: number,
+  archivo: Blob,
+): Promise<Tela> {
+  const formulario = new FormData();
+  formulario.append("imagen", archivo, "color.jpg");
+  const { data } = await api.put<Tela>(
+    `/telas/${telaId}/colores/${colorId}/imagen/`,
+    formulario,
+  );
+  return data;
+}
+
+/** DELETE /telas/{id}/colores/{color}/imagen/ — quita la foto del color. */
+export async function quitarImagenColor(
+  telaId: number,
+  colorId: number,
+): Promise<Tela> {
+  const { data } = await api.delete<Tela>(
+    `/telas/${telaId}/colores/${colorId}/imagen/`,
+  );
   return data;
 }
