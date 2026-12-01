@@ -6,6 +6,7 @@ import {
   type OpcionTelaConsumo,
 } from "../api/client";
 import IconoFC from "../components/IconoFC";
+import VistaTelaElegida from "../components/VistaTelaElegida";
 
 type FilaConsumo = { tela: string; metros: string };
 
@@ -112,6 +113,11 @@ export default function EditorConsumosPedidoAdmin({
                 </option>
               ))}
             </select>
+            {telas.find((tela) => String(tela.id) === fila.tela) && (
+              <VistaTelaElegida
+                tela={telas.find((tela) => String(tela.id) === fila.tela)!}
+              />
+            )}
           </div>
           <div className="col-8 col-md-3">
             <label

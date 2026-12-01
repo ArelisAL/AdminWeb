@@ -231,6 +231,9 @@ export interface OpcionTelaConsumo {
   nombre: string;
   color: string;
   metros_disponibles: string;
+  colores_disponibles: string[];
+  tiene_imagen: boolean;
+  imagen_actualizada_en: string | null;
 }
 
 export async function listarOpcionesTelaConsumo(): Promise<

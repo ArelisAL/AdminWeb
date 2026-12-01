@@ -1997,3 +1997,38 @@ textarea.form-control {
   font-weight: 700;
   line-height: 1;
 }
+
+/* Tela escogida en un consumo: foto y colores */
+.fc-tela-elegida {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--fc-lila);
+  border-radius: 12px;
+  background: var(--fc-blanco);
+}
+.fc-tela-elegida__foto {
+  display: flex;
+  flex: 0 0 96px;
+  height: 72px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px dashed var(--fc-lila);
+  border-radius: 10px;
+  background: var(--fc-blanco-lavanda);
+  text-align: center;
+}
+.fc-tela-elegida__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fc-tela-elegida__datos {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
