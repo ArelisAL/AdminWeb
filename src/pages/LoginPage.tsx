@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { GoogleLogin } from "@react-oauth/google";
+import { Link } from "react-router-dom";
 import {
   cerrarSesion,
   iniciarSesion,
@@ -144,6 +145,9 @@ export default function LoginPage({
               )}
             </button>
           </form>
+          <p className="auth-link-row">
+            <Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
+          </p>
           {error && (
             <div className="auth-error" role="alert">
               <IconoFC nombre="alerta" size={16} />

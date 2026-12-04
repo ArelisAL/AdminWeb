@@ -3,6 +3,8 @@ import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { cerrarSesion, obtenerRefresh, yo, type Usuario } from "./api/client";
 import LoginPage from "./pages/LoginPage";
 import CambiarContrasenaPage from "./pages/CambiarContrasenaPage";
+import RecuperarContrasenaPage from "./pages/RecuperarContrasenaPage";
+import RestablecerContrasenaPage from "./pages/RestablecerContrasenaPage";
 import UsuariosPage from "./pages/UsuariosPage";
 import PedidosAdminPage from "./pages/PedidosAdminPage";
 import InventarioPage from "./pages/InventarioPage";
@@ -197,6 +199,21 @@ export default function App() {
                 <LoginPage onAutenticado={setUsuario} />
               )
             }
+          />
+          <Route
+            path="/recuperar-contrasena"
+            element={
+              autenticado ? (
+                <Navigate to={inicio} replace />
+              ) : (
+                <RecuperarContrasenaPage />
+              )
+            }
+          />
+          {/* El enlace del correo funciona aunque haya una sesión abierta. */}
+          <Route
+            path="/restablecer-contrasena"
+            element={<RestablecerContrasenaPage />}
           />
           <Route
             path="/cambiar-contrasena"

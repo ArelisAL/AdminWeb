@@ -3,6 +3,7 @@ import {
   crearUsuario,
   desactivarUsuario,
   editarUsuario,
+  restablecerContrasenaUsuario,
   listarUsuarios,
   listarTelasBajoStock,
   mensajeError,
@@ -35,6 +36,9 @@ export default function UsuariosPage({ actual }: { actual: Usuario }) {
   const [rol, setRol] = useState<Usuario["rol"]>("recepcionista");
   const [password, setPassword] = useState("");
   const [mostrarPassword, setMostrarPassword] = useState(false);
+  const [temporal, setTemporal] = useState("");
+  const [mostrarTemporal, setMostrarTemporal] = useState(false);
+  const [restableciendo, setRestableciendo] = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -67,6 +71,8 @@ export default function UsuariosPage({ actual }: { actual: Usuario }) {
     setRol("recepcionista");
     setPassword("");
     setMostrarPassword(false);
+    setTemporal("");
+    setMostrarTemporal(false);
   };
 
   const enviar = async (evento: FormEvent<HTMLFormElement>) => {
@@ -97,6 +103,34 @@ export default function UsuariosPage({ actual }: { actual: Usuario }) {
     setRol(usuario.rol);
     setPassword("");
     setMostrarPassword(false);
+    setTemporal("");
+    setMostrarTemporal(false);
+  };
+
+  const puedeRestablecer =
+    seleccionado !== null &&
+    seleccionado.id !== actual.id &&
+    (seleccionado.rol === "recepcionista" || seleccionado.rol === "costurera");
+
+  const restablecer = async (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    if (!seleccionado) return;
+    setError(null);
+    setMensaje(null);
+    setRestableciendo(true);
+    try {
+      await restablecerContrasenaUsuario(seleccionado.id, temporal);
+      setMensaje(
+        `Contraseña temporal asignada a ${seleccionado.nombre}. Compártela en persona; deberá cambiarla al ingresar y sus sesiones abiertas se cerraron.`,
+      );
+      setTemporal("");
+      setMostrarTemporal(false);
+      await cargar();
+    } catch (e) {
+      setError(mensajeError(e));
+    } finally {
+      setRestableciendo(false);
+    }
   };
 
   const desactivar = async (usuario: Usuario) => {
@@ -355,6 +389,61 @@ export default function UsuariosPage({ actual }: { actual: Usuario }) {
               </button>
             </div>
           </form>
+          {puedeRestablecer && seleccionado && (
+            <form
+              onSubmit={restablecer}
+              className="fc-form mt-4"
+              aria-labelledby="restablecer-titulo"
+            >
+              <h3 id="restablecer-titulo" className="fc-panel__heading h6">
+                Restablecer contraseña
+              </h3>
+              <p className="small mb-0">
+                Asigna una contraseña temporal a {seleccionado.nombre}. Deberá
+                cambiarla en su próximo ingreso.
+              </p>
+              <div>
+                <label className="form-label" htmlFor="contrasena-restablecer">
+                  Nueva contraseña temporal
+                </label>
+                <div className="fc-input-action">
+                  <input
+                    id="contrasena-restablecer"
+                    className="form-control"
+                    required
+                    minLength={10}
+                    autoComplete="new-password"
+                    type={mostrarTemporal ? "text" : "password"}
+                    value={temporal}
+                    onChange={(e) => setTemporal(e.target.value)}
+                    disabled={restableciendo}
+                  />
+                  <button
+                    className="fc-link-btn"
+                    type="button"
+                    onClick={() => setMostrarTemporal((visible) => !visible)}
+                    aria-label={
+                      mostrarTemporal
+                        ? "Ocultar nueva contraseña temporal"
+                        : "Mostrar nueva contraseña temporal"
+                    }
+                    aria-pressed={mostrarTemporal}
+                  >
+                    {mostrarTemporal ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
+              </div>
+              <div className="fc-form__actions">
+                <button
+                  className="btn btn-outline-primary"
+                  type="submit"
+                  disabled={restableciendo}
+                >
+                  {restableciendo ? "Guardando…" : "Restablecer contraseña"}
+                </button>
+              </div>
+            </form>
+          )}
         </section>
       </div>
     </main>
