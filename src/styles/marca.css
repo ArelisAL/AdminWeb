@@ -359,6 +359,21 @@ textarea.form-control {
 .auth-notice p {
   margin: 0;
 }
+/* Recuperación de contraseña: enlaces bajo el formulario y ayudas. */
+.auth-link-row {
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+}
+.auth-link-row a {
+  color: var(--fc-titulo);
+  font-weight: 600;
+}
+.auth-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--fc-texto);
+}
 .auth-form {
   display: grid;
   gap: 8px;

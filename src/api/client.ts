@@ -189,6 +189,40 @@ export async function desactivarUsuario(id: number): Promise<void> {
   await api.delete(`/usuarios/${id}/`);
 }
 
+/** POST /usuarios/{id}/restablecer-contrasena/ — contraseña temporal (solo recepción y costura). */
+export async function restablecerContrasenaUsuario(
+  id: number,
+  passwordTemporal: string,
+): Promise<Usuario> {
+  const { data } = await api.post<Usuario>(
+    `/usuarios/${id}/restablecer-contrasena/`,
+    { password_temporal: passwordTemporal },
+  );
+  return data;
+}
+
+/** POST /auth/recuperar-contrasena/ — la API responde igual exista o no el correo. */
+export async function solicitarRecuperacion(email: string): Promise<string> {
+  const { data } = await api.post<{ detalle: string }>(
+    "/auth/recuperar-contrasena/",
+    { email },
+  );
+  return data.detalle;
+}
+
+/** POST /auth/restablecer-contrasena/ — usa el uid y el token del enlace del correo. */
+export async function restablecerConEnlace(
+  uid: string,
+  token: string,
+  nuevaContrasena: string,
+): Promise<string> {
+  const { data } = await api.post<{ detalle: string }>(
+    "/auth/restablecer-contrasena/",
+    { uid, token, nueva_contrasena: nuevaContrasena },
+  );
+  return data.detalle;
+}
+
 export interface PedidoAdmin {
   id: number;
   codigo: string;

@@ -2,6 +2,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import LoginPage from "./LoginPage";
 import { cerrarSesion, iniciarSesion, yo } from "../api/client";
 
@@ -38,7 +39,11 @@ describe("LoginPage de AdminWeb", () => {
     loginApi.mockResolvedValueOnce({ access: "a", refresh: "r" });
     yoApi.mockResolvedValueOnce(administradora);
     const onAutenticado = vi.fn();
-    render(<LoginPage onAutenticado={onAutenticado} />);
+    render(
+      <MemoryRouter>
+        <LoginPage onAutenticado={onAutenticado} />
+      </MemoryRouter>,
+    );
     expect(
       screen.queryByRole("button", { name: /Continuar con Google/i }),
     ).toBeNull();
@@ -65,7 +70,11 @@ describe("LoginPage de AdminWeb", () => {
     loginApi.mockResolvedValueOnce({ access: "a", refresh: "r" });
     yoApi.mockResolvedValueOnce({ ...administradora, rol: "recepcionista" });
     const onAutenticado = vi.fn();
-    render(<LoginPage onAutenticado={onAutenticado} />);
+    render(
+      <MemoryRouter>
+        <LoginPage onAutenticado={onAutenticado} />
+      </MemoryRouter>,
+    );
 
     await userEvent.type(
       screen.getByLabelText(/Correo electrónico/i),

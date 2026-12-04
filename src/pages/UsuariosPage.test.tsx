@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -10,6 +16,7 @@ import {
   editarUsuario,
   listarTelasBajoStock,
   listarUsuarios,
+  restablecerContrasenaUsuario,
   type Usuario,
 } from "../api/client";
 
@@ -19,6 +26,7 @@ vi.mock("../api/client", () => ({
   editarUsuario: vi.fn(),
   listarTelasBajoStock: vi.fn(),
   listarUsuarios: vi.fn(),
+  restablecerContrasenaUsuario: vi.fn(),
   mensajeError: (error: { response?: { data?: { detalle?: string } } }) =>
     error.response?.data?.detalle ?? "Error de API",
 }));
@@ -44,6 +52,7 @@ const apiTelasBajas = vi.mocked(listarTelasBajoStock);
 const apiCrear = vi.mocked(crearUsuario);
 const apiEditar = vi.mocked(editarUsuario);
 const apiDesactivar = vi.mocked(desactivarUsuario);
+const apiRestablecer = vi.mocked(restablecerContrasenaUsuario);
 
 function renderUsuarios() {
   return render(
@@ -71,7 +80,10 @@ describe("UsuariosPage — administración de cuentas (M0)", () => {
     apiCrear.mockResolvedValue({ ...recepcionista, id: 3 });
     apiEditar.mockResolvedValue({ ...recepcionista, nombre: "María Editada" });
     apiDesactivar.mockResolvedValue(undefined);
-    vi.stubGlobal("confirm", vi.fn(() => true));
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => true),
+    );
   });
 
   afterEach(() => {
@@ -86,7 +98,10 @@ describe("UsuariosPage — administración de cuentas (M0)", () => {
     await user.type(screen.getByLabelText("Nombre"), "Costurera Ana");
     await user.type(screen.getByLabelText("Correo"), "ana@fran-costuras.test");
     await user.selectOptions(screen.getByLabelText("Rol"), "costurera");
-    await user.type(screen.getByLabelText("Contraseña temporal"), "Fuerte_Clave_2030");
+    await user.type(
+      screen.getByLabelText("Contraseña temporal"),
+      "Fuerte_Clave_2030",
+    );
     await user.click(screen.getByRole("button", { name: "Crear usuario" }));
 
     await waitFor(() =>
@@ -119,7 +134,9 @@ describe("UsuariosPage — administración de cuentas (M0)", () => {
       email: recepcionista.email,
       rol: recepcionista.rol,
     });
-    expect(await screen.findByText("El correo ya está registrado.")).toBeTruthy();
+    expect(
+      await screen.findByText("El correo ya está registrado."),
+    ).toBeTruthy();
   });
 
   it("desactiva una cuenta solo después de la confirmación", async () => {
@@ -127,7 +144,47 @@ describe("UsuariosPage — administración de cuentas (M0)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Desactivar" }));
 
-    expect(window.confirm).toHaveBeenCalledWith("¿Desactivar la cuenta de María?");
+    expect(window.confirm).toHaveBeenCalledWith(
+      "¿Desactivar la cuenta de María?",
+    );
     await waitFor(() => expect(apiDesactivar).toHaveBeenCalledWith(2));
+  });
+
+  it("restablece la contraseña de una recepcionista con una temporal", async () => {
+    const user = userEvent.setup();
+    apiRestablecer.mockResolvedValueOnce(recepcionista);
+    renderUsuarios();
+
+    expect(
+      screen.queryByText("Restablecer contraseña", { selector: "h3" }),
+    ).toBeNull();
+    await user.click(await screen.findByRole("button", { name: "Editar" }));
+    await user.type(
+      screen.getByLabelText("Nueva contraseña temporal"),
+      "Temporal_Nueva_2030",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Restablecer contraseña" }),
+    );
+
+    await waitFor(() =>
+      expect(apiRestablecer).toHaveBeenCalledWith(2, "Temporal_Nueva_2030"),
+    );
+    expect(
+      await screen.findByText(/Contraseña temporal asignada a María/),
+    ).toBeTruthy();
+  });
+
+  it("no ofrece restablecer la contraseña de otra administradora", async () => {
+    const user = userEvent.setup();
+    apiListarUsuarios.mockResolvedValue({
+      count: 1,
+      next: null,
+      previous: null,
+      results: [{ ...admin, id: 5, nombre: "Otra" }],
+    });
+    renderUsuarios();
+    await user.click(await screen.findByRole("button", { name: "Editar" }));
+    expect(screen.queryByLabelText("Nueva contraseña temporal")).toBeNull();
   });
 });
